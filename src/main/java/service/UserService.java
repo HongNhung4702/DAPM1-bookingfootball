@@ -16,14 +16,18 @@ public class UserService {
         return user != null && user.getPassword().equals(password);
     }
 
-    public boolean register(User user) {
+    public enum RegisterResult {
+        SUCCESS, USER_EXISTS, EMAIL_EXISTS
+    }
+
+    public RegisterResult register(User user) {
         if (userDao.findByUsername(user.getUsername()) != null) {
-            return false; // Username already exists
+            return RegisterResult.USER_EXISTS;
         }
         if (userDao.findByEmail(user.getEmail()) != null) {
-            return false; // Email already exists
+            return RegisterResult.EMAIL_EXISTS;
         }
         userDao.save(user);
-        return true;
+        return RegisterResult.SUCCESS;
     }
 }

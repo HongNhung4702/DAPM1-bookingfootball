@@ -17,6 +17,7 @@ import java.util.List;
 
 import model.Stadium;
 import dao.StadiumDao;
+import dao.BookingDao;
 
 @Controller
 @RequestMapping("/admin")
@@ -24,6 +25,7 @@ public class AdminController {
 
     @Autowired private BookingService bookingService;
     @Autowired private StadiumDao stadiumDao;
+    @Autowired private dao.BookingDao bookingDao;
 
     // Kiểm tra có phải ADMIN không
     private boolean isAdmin(HttpSession session) {
@@ -81,12 +83,11 @@ public class AdminController {
                                  HttpSession session,
                                  RedirectAttributes ra) {
         if (!isAdmin(session)) return "redirect:/login";
-
         try {
             bookingService.updateBookingStatus(id, Booking.Status.APPROVED);
-            ra.addFlashAttribute("successMessage", "Booking approved successfully!");
+            ra.addFlashAttribute("successMessage", "Phê duyệt đặt sân thành công!");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMessage", "Error approving booking: " + e.getMessage());
+            ra.addFlashAttribute("errorMessage", "Lỗi khi phê duyệt đặt sân: " + e.getMessage());
         }
         return "redirect:/admin/bookings";
     }
@@ -96,12 +97,11 @@ public class AdminController {
                                 HttpSession session,
                                 RedirectAttributes ra) {
         if (!isAdmin(session)) return "redirect:/login";
-
         try {
             bookingService.updateBookingStatus(id, Booking.Status.REJECTED);
-            ra.addFlashAttribute("successMessage", "Booking rejected successfully!");
+            ra.addFlashAttribute("successMessage", "Từ chối đặt sân thành công!");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMessage", "Error rejecting booking: " + e.getMessage());
+            ra.addFlashAttribute("errorMessage", "Lỗi khi từ chối đặt sân: " + e.getMessage());
         }
         return "redirect:/admin/bookings";
     }
@@ -163,9 +163,9 @@ public class AdminController {
                 stadium.setImageUrl(existingImageUrl);
             }
             stadiumDao.save(stadium);
-            ra.addFlashAttribute("successMessage", "Stadium saved successfully!");
+            ra.addFlashAttribute("successMessage", "Thêm sân bóng thành công!");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMessage", "Error saving stadium: " + e.getMessage());
+            ra.addFlashAttribute("errorMessage", "Lỗi khi lưu sân bóng: " + e.getMessage());
         }
         return "redirect:/admin/stadiums";
     }
@@ -189,10 +189,14 @@ public class AdminController {
                                 RedirectAttributes ra) {
         if (!isAdmin(session)) return "redirect:/login";
         try {
-            stadiumDao.deleteById(id);
-            ra.addFlashAttribute("successMessage", "Stadium deleted successfully!");
+            if (bookingDao.hasActiveBookingForStadium(id)) {
+                ra.addFlashAttribute("errorMessage", "Không thể xóa sân bóng vì còn đơn đặt chưa hoàn thành!");
+            } else {
+                stadiumDao.deleteById(id);
+                ra.addFlashAttribute("successMessage", "Xóa sân bóng thành công!");
+            }
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMessage", "Error deleting stadium: " + e.getMessage());
+            ra.addFlashAttribute("errorMessage", "Lỗi khi xóa sân bóng: " + e.getMessage());
         }
         return "redirect:/admin/stadiums";
     }

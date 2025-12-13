@@ -68,64 +68,50 @@
     <div class="container mt-5">
         <div class="card shadow-sm mx-auto" style="max-width: 500px;">
             <div class="card-body">
-                <h3 class="card-title text-center mb-4">Register</h3>
+                <h3 class="card-title text-center mb-4">Đăng ký tài khoản</h3>
                 <c:if test="${not empty error}">
                     <div class="alert alert-danger">${error}</div>
                 </c:if>
                 <form action="<c:url value='/register'/>" method="post" id="registerForm" onsubmit="return validateForm()">
                     <div class="mb-3">
-                        <label for="username" class="form-label">Username</label>
-                        <input type="text" class="form-control" id="username" name="username" 
-                               required pattern="^[a-zA-Z0-9_]{3,20}$" 
-                               title="Username must be 3-20 characters long and can only contain letters, numbers, and underscore">
-                        <div class="invalid-feedback">Please enter a valid username (3-20 characters, letters, numbers, underscore only)</div>
+                        <label for="username" class="form-label">Tên đăng nhập</label>
+                        <input type="text" class="form-control" id="username" name="username" required pattern="^[a-zA-Z0-9_]{3,20}$" title="Vui lòng nhập tên đăng nhập (bắt buộc) từ 3-20 ký tự, chỉ chữ cái, số hoặc gạch dưới">
+                        <div class="invalid-feedback">Vui lòng nhập tên đăng nhập hợp lệ (bắt buộc, 3-20 ký tự, chỉ chữ cái, số, gạch dưới)</div>
                     </div>
                     <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
+                        <label for="password" class="form-label">Mật khẩu</label>
                         <div class="input-eye-wrapper">
-                            <input type="password" class="form-control" id="password" name="password" 
-                                   required minlength="6"
-                                   pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$"
-                                   title="Password must be at least 6 characters long and contain at least one uppercase letter, one lowercase letter, and one number">
+                            <input type="password" class="form-control" id="password" name="password" required minlength="6" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$" title="Vui lòng nhập mật khẩu (bắt buộc, tối thiểu 6 ký tự, gồm chữ hoa, chữ thường và số)">
                             <button type="button" class="input-eye-btn" tabindex="-1" onclick="togglePassword('password', this)">
                                 <span class="fa fa-eye"></span>
                             </button>
                         </div>
-                        <div class="invalid-feedback">Password must be at least 6 characters with 1 uppercase, 1 lowercase and 1 number</div>
+                        <div class="invalid-feedback">Vui lòng nhập mật khẩu hợp lệ (tối thiểu 6 ký tự, gồm chữ hoa, chữ thường và số)</div>
                     </div>
                     <div class="mb-3">
-                        <label for="fullName" class="form-label">Full Name</label>
-                        <input type="text" class="form-control" id="fullName" name="fullName" 
-                               required minlength="2" maxlength="50"
-                               title="Full name must be between 2 and 50 characters">
-                        <div class="invalid-feedback">Please enter your full name (2-50 characters)</div>
+                        <label for="fullName" class="form-label">Họ tên</label>
+                        <input type="text" class="form-control" id="fullName" name="fullName" required minlength="2" maxlength="50" title="Vui lòng nhập họ tên (bắt buộc, 2-50 ký tự)">
+                        <div class="invalid-feedback">Vui lòng nhập họ tên (bắt buộc, 2-50 ký tự)</div>
                     </div>
                     <div class="mb-3">
                         <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" 
-                               required maxlength="50"
-                               pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                               title="Please enter a valid email address">
-                        <div class="invalid-feedback">Please enter a valid email address</div>
+                        <input type="email" class="form-control" id="email" name="email" required maxlength="50" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$" title="Vui lòng nhập địa chỉ email (bắt buộc)">
+                        <div class="invalid-feedback">Vui lòng nhập địa chỉ email hợp lệ (bắt buộc)</div>
                     </div>
                     <div class="mb-3">
-                        <label for="phone" class="form-label">Phone</label>
-                        <input type="tel" class="form-control" id="phone" name="phone" 
-                               required pattern="^0\d{9,10}$"
-                               title="Phone number must be 10-11 digits and start with 0">
-                        <div class="invalid-feedback">Please enter a valid phone number (10-11 digits starting with 0)</div>
+                        <label for="phone" class="form-label">Số điện thoại</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" required pattern="^0\d{9,10}$" title="Vui lòng nhập số điện thoại (bắt buộc 10-11 số và bắt đầu bằng 0)">
+                        <div class="invalid-feedback">Vui lòng nhập số điện thoại hợp lệ (bắt buộc, 10-11 số, bắt đầu bằng 0)</div>
                     </div>
                     <div class="mb-3">
-                        <label for="address" class="form-label">Address</label>
-                        <input type="text" class="form-control" id="address" name="address" 
-                               required minlength="5"
-                               title="Address must be at least 5 characters long">
-                        <div class="invalid-feedback">Please enter your address (minimum 5 characters)</div>
+                        <label for="address" class="form-label">Địa chỉ</label>
+                        <input type="text" class="form-control" id="address" name="address" required minlength="5" title="Vui lòng nhập địa chỉ (bắt buộc, ít nhất 5 ký tự)">
+                        <div class="invalid-feedback">Vui lòng nhập địa chỉ (bắt buộc, ít nhất 5 ký tự)</div>
                     </div>
-                    <button type="submit" class="btn btn-success w-100">Register</button>
+                    <button type="submit" class="btn btn-success w-100">Đăng ký</button>
                 </form>
                 <div class="mt-3 text-center">
-                    <small>Already have an account? <a href="<c:url value='/login'/>">Login here</a></small>
+                    <small>Đã có tài khoản? <a href="<c:url value='/login'/>">Đăng nhập ngay</a></small>
                 </div>
             </div>
         </div>
@@ -138,7 +124,6 @@
             const form = document.getElementById('registerForm');
             const inputs = form.querySelectorAll('input');
             let isValid = true;
-
             inputs.forEach(input => {
                 if (!input.checkValidity()) {
                     input.classList.add('is-invalid');
@@ -147,10 +132,8 @@
                     input.classList.remove('is-invalid');
                 }
             });
-
             return isValid;
         }
-
         // Real-time validation
         document.querySelectorAll('#registerForm input').forEach(input => {
             input.addEventListener('input', function() {
@@ -159,7 +142,36 @@
                 }
             });
         });
-
+        // Custom Vietnamese required message for each field
+        document.querySelectorAll('#registerForm input[required]').forEach(input => {
+            input.oninvalid = function(e) {
+                switch (input.name) {
+                    case 'username':
+                        input.setCustomValidity('Vui lòng nhập tên đăng nhập!');
+                        break;
+                    case 'password':
+                        input.setCustomValidity('Vui lòng nhập mật khẩu!');
+                        break;
+                    case 'fullName':
+                        input.setCustomValidity('Vui lòng nhập họ tên!');
+                        break;
+                    case 'email':
+                        input.setCustomValidity('Vui lòng nhập email!');
+                        break;
+                    case 'phone':
+                        input.setCustomValidity('Vui lòng nhập số điện thoại!');
+                        break;
+                    case 'address':
+                        input.setCustomValidity('Vui lòng nhập địa chỉ!');
+                        break;
+                    default:
+                        input.setCustomValidity('Vui lòng điền thông tin này!');
+                }
+            };
+            input.oninput = function(e) {
+                input.setCustomValidity('');
+            };
+        });
         function togglePassword(inputId, btn) {
             const input = document.getElementById(inputId);
             if (input.type === 'password') {

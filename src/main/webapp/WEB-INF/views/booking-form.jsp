@@ -223,21 +223,31 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Update start time options
-    function updateStartTimeOptions() {
-        startTimeSelect.innerHTML = '<option value="">Chọn giờ</option>';
-        timeSlots.forEach(time => {
-            const option = document.createElement('option');
-            option.value = time;
-            option.textContent = time;
-            if (isTimeBooked(time)) {
-                option.disabled = true;
-                option.classList.add('time-slot-unavailable');
-            }
-            startTimeSelect.appendChild(option);
-        });
-        endTimeSelect.innerHTML = '<option value="">Chọn giờ</option>';
-        endTimeSelect.disabled = true;
-    }
+function updateStartTimeOptions() {
+    startTimeSelect.innerHTML = '<option value="">Chọn giờ</option>';
+    const selectedDate = bookingDateInput.value;
+    const now = new Date();
+    const currentTimeStr = now.toTimeString().slice(0,5); // "HH:mm"
+    const isToday = selectedDate === now.toISOString().slice(0,10);
+    timeSlots.forEach(time => {
+        const option = document.createElement('option');
+        option.value = time;
+        option.textContent = time;
+        let shouldDisable = false;
+        if (isTimeBooked(time)) {
+            shouldDisable = true;
+        } else if (isToday && time <= currentTimeStr) {
+            shouldDisable = true;
+        }
+        if (shouldDisable) {
+            option.disabled = true;
+            option.classList.add('time-slot-unavailable');
+        }
+        startTimeSelect.appendChild(option);
+    });
+    endTimeSelect.innerHTML = '<option value="">Chọn giờ</option>';
+    endTimeSelect.disabled = true;
+}
 
     // Update end time options based on start time
     function updateEndTimeOptions() {

@@ -46,7 +46,7 @@ public class UserController {
     @GetMapping("/login")
     public String showLoginForm(Model model) {
         model.addAttribute("user", new User());
-        model.addAttribute("pageTitle", "Login");
+        model.addAttribute("pageTitle", "Đăng nhập");
         return "login";
     }
 
@@ -58,8 +58,8 @@ public class UserController {
             session.setAttribute("username", user.getUsername());
             User loggedInUser = userDao.findByUsername(user.getUsername());
             if (loggedInUser == null) {
-                model.addAttribute("error", "User not found in database");
-                model.addAttribute("pageTitle", "Login");
+                model.addAttribute("error", "Không tìm thấy người dùng trong cơ sở dữ liệu");
+                model.addAttribute("pageTitle", "Đăng nhập");
                 return "login";
             }
             session.setAttribute("role", loggedInUser.getRole().toString());
@@ -68,8 +68,8 @@ public class UserController {
             }
             return "redirect:/stadiums";
         } else {
-            model.addAttribute("error", "Invalid username or password");
-            model.addAttribute("pageTitle", "Login");
+            model.addAttribute("error", "Tên đăng nhập hoặc mật khẩu không đúng");
+            model.addAttribute("pageTitle", "Đăng nhập");
             return "login";
         }
     }
@@ -77,20 +77,27 @@ public class UserController {
     @GetMapping("/register")
     public String showRegisterForm(Model model) {
         model.addAttribute("user", new User());
-        model.addAttribute("pageTitle", "Register");
+        model.addAttribute("pageTitle", "Đăng ký");
         return "register";
     }
 
     @PostMapping("/register")
     public String register(@ModelAttribute("user") User user,
-                           Model model) {
-        if (userService.register(user)) {
+                           Model model,
+                           RedirectAttributes ra) {
+        UserService.RegisterResult result = userService.register(user);
+        if (result == UserService.RegisterResult.SUCCESS) {
+            ra.addFlashAttribute("success", "Đăng ký tài khoản thành công! Vui lòng đăng nhập.");
             return "redirect:/login";
+        } else if (result == UserService.RegisterResult.USER_EXISTS) {
+            model.addAttribute("error", "Tên đăng nhập đã tồn tại");
+        } else if (result == UserService.RegisterResult.EMAIL_EXISTS) {
+            model.addAttribute("error", "Email đã được sử dụng");
         } else {
-            model.addAttribute("error", "Username or email already exists");
-            model.addAttribute("pageTitle", "Register");
-            return "register";
+            model.addAttribute("error", "Lỗi không xác định");
         }
+        model.addAttribute("pageTitle", "Đăng ký");
+        return "register";
     }
 
     /*** HOME - Redirect to stadiums ***/
@@ -215,17 +222,22 @@ public class UserController {
         User user = userDao.findByUsername(username);
         try {
             Booking booking = bookingDao.findById(id);
-            if (booking == null || !booking.getUserId().equals(user.getId())) {
-                ra.addFlashAttribute("error", "Không tìm thấy đơn hoặc không có quyền!");
-            } else if (!booking.canBeCancelled()) {
-                ra.addFlashAttribute("error", "Không thể hủy đơn này!");
+            if (booking != null && booking.getUserId().equals(user.getId())) {
+                // Kiểm tra thời gian cho phép hủy
+                java.time.LocalDateTime now = java.time.LocalDateTime.now();
+                java.time.LocalDateTime start = java.time.LocalDateTime.of(booking.getBookingDate(), booking.getStartTime());
+                long minutes = java.time.Duration.between(now, start).toMinutes();
+                if (minutes <= 30) {
+                    ra.addFlashAttribute("error", "Không thể hủy đơn, vui lòng hủy trước ít nhất 30 phút trước giờ bắt đầu!");
+                } else {
+                    bookingDao.updateStatus(id, Booking.Status.CANCELLED);
+                    ra.addFlashAttribute("success", "Hủy đặt sân thành công!");
+                }
             } else {
-                bookingDao.updateStatus(id, Booking.Status.CANCELLED);
-                ra.addFlashAttribute("success", "Hủy đơn thành công!");
+                ra.addFlashAttribute("error", "Bạn không có quyền hủy đặt sân này!");
             }
         } catch (Exception e) {
-            ra.addFlashAttribute("error", "Lỗi khi hủy: " + e.getMessage());
-            e.printStackTrace();
+            ra.addFlashAttribute("error", "Lỗi khi hủy đặt sân: " + e.getMessage());
         }
         return "redirect:/my-bookings";
     }

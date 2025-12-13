@@ -148,4 +148,10 @@ public class BookingDao {
         String sql = "SELECT * FROM Booking WHERE stadium_id = ? AND booking_date = ? AND status != 'CANCELLED' ORDER BY start_time";
         return jdbcTemplate.query(sql, new BookingRowMapper(), stadiumId, date);
     }
+
+    public boolean hasActiveBookingForStadium(Long stadiumId) {
+        String sql = "SELECT COUNT(*) FROM Booking WHERE stadium_id = ? AND (status = 'PENDING' OR status = 'APPROVED')";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, stadiumId);
+        return count != null && count > 0;
+    }
 }

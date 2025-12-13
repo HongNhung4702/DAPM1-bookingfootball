@@ -21,7 +21,7 @@
                 <span class="me-3 text-white">
                     <i class="fas fa-user"></i> Xin chào, ${username}
                 </span>
-                <a class="btn btn-outline-light btn-sm" href="<c:url value='/logout'/>">
+                <a class="btn btn-outline-light btn-sm" href="<c:url value='/logout'/>" onclick="return confirm('Bạn có chắc chắn muốn đăng xuất không?');">
                     <i class="fas fa-sign-out-alt"></i> Đăng xuất
                 </a>
             </div>
