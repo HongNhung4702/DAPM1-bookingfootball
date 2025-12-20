@@ -83,6 +83,7 @@
                                 <th>Sân bóng</th>
                                 <th>Ngày</th>
                                 <th>Giờ</th>
+                                <th>Tổng tiền</th>
                                 <th>Trạng thái</th>
                                 <th>Ngày tạo</th>
                                 <th>Thao tác</th>
@@ -108,6 +109,28 @@
                                     </td>
                                     <td>
                                         ${booking[2]} - ${booking[3]}
+                                    </td>
+                                    <td>
+                                        <c:if test="${not empty booking[10] and not empty booking[2] and not empty booking[3]}">
+                                            <c:set var="pricePerHour" value="${booking[10]}" />
+                                            <c:set var="startTime" value="${booking[2]}" />
+                                            <c:set var="endTime" value="${booking[3]}" />
+                                            <%
+                                                java.time.LocalTime startTime = (java.time.LocalTime) pageContext.getAttribute("startTime");
+                                                java.time.LocalTime endTime = (java.time.LocalTime) pageContext.getAttribute("endTime");
+                                                Double pricePerHour = (Double) pageContext.getAttribute("pricePerHour");
+                                                if (startTime != null && endTime != null && pricePerHour != null) {
+                                                    long startMinutes = startTime.toSecondOfDay() / 60;
+                                                    long endMinutes = endTime.toSecondOfDay() / 60;
+                                                    double durationHours = (endMinutes - startMinutes) / 60.0;
+                                                    double totalAmount = pricePerHour * durationHours;
+                                                    pageContext.setAttribute("totalAmount", totalAmount);
+                                                }
+                                            %>
+                                            <c:if test="${not empty totalAmount}">
+                                                <strong class="text-success"><fmt:formatNumber value="${totalAmount}" pattern="#,###"/> VNĐ</strong>
+                                            </c:if>
+                                        </c:if>
                                     </td>
                                     <td>
                                         <c:choose>

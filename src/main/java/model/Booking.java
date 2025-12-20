@@ -148,4 +148,14 @@ public class Booking {
             default: return "secondary";
         }
     }
+    
+    // Calculate duration in hours
+    public double getDurationInHours() {
+        if (startTime == null || endTime == null) {
+            return 0.0;
+        }
+        long startMinutes = startTime.toSecondOfDay() / 60;
+        long endMinutes = endTime.toSecondOfDay() / 60;
+        return (endMinutes - startMinutes) / 60.0;
+    }
 }

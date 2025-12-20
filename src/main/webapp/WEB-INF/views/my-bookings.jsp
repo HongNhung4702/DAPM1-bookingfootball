@@ -51,6 +51,7 @@
                                     <th>Ngày đặt</th>
                                     <th>Thời gian</th>
                                     <th>Sân</th>
+                                    <th>Tổng tiền</th>
                                     <th>Trạng thái</th>
                                     <th>Thao tác</th>
                                 </tr>
@@ -62,6 +63,14 @@
                                         <td><strong>${booking.formattedBookingDate}</strong></td>
                                         <td>${booking.formattedStartTime} - ${booking.formattedEndTime}</td>
                                         <td><span class="badge bg-info">${stadiumNames[booking.stadiumId]}</span></td>
+                                        <td>
+                                            <c:set var="pricePerHour" value="${stadiumPrices[booking.stadiumId]}" />
+                                            <c:if test="${not empty pricePerHour}">
+                                                <c:set var="durationHours" value="${booking.durationInHours}" />
+                                                <c:set var="totalAmount" value="${pricePerHour * durationHours}" />
+                                                <strong class="text-success"><fmt:formatNumber value="${totalAmount}" pattern="#,###"/> VNĐ</strong>
+                                            </c:if>
+                                        </td>
                                         <td><span class="badge bg-${booking.statusColorClass}">${booking.statusInVietnamese}</span></td>                                        <td>
                                             <c:if test="${booking.canBeCancelled()}">
                                                 <button class="btn btn-outline-danger btn-sm cancel-btn" 

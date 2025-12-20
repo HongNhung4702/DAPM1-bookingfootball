@@ -201,11 +201,14 @@ public class UserController {
         List<Booking> bookings = bookingDao.findByUserId(user.getId());
         List<Stadium> stadiums = stadiumDao.findAll();
         Map<Long, String> stadiumNames = new HashMap<>();
+        Map<Long, Double> stadiumPrices = new HashMap<>();
         for (Stadium s : stadiums) {
             stadiumNames.put(s.getId(), s.getName());
+            stadiumPrices.put(s.getId(), s.getPricePerHour());
         }
         model.addAttribute("bookings", bookings);
         model.addAttribute("stadiumNames", stadiumNames);
+        model.addAttribute("stadiumPrices", stadiumPrices);
         model.addAttribute("username", username);
         model.addAttribute("pageTitle", "Lịch Sử Đặt Sân");
         model.addAttribute("contentPage", "my-bookings");

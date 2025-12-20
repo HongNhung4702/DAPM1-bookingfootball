@@ -82,7 +82,7 @@ public class BookingDao {
     // Get booking with user and stadium information
     public List<Object[]> findBookingsWithDetails() {
         String sql = "SELECT b.id, b.booking_date, b.start_time, b.end_time, b.status, b.created_at, " +
-                "u.username, u.email, s.name as stadium_name, s.address " +
+                "u.username, u.email, s.name as stadium_name, s.address, s.price_per_hour " +
                 "FROM Booking b " +
                 "JOIN User u ON b.user_id = u.id " +
                 "JOIN Stadium s ON b.stadium_id = s.id " +
@@ -99,14 +99,15 @@ public class BookingDao {
                     rs.getString("username"),
                     rs.getString("email"),
                     rs.getString("stadium_name"),
-                    rs.getString("address")
+                    rs.getString("address"),
+                    rs.getDouble("price_per_hour")
             };
         });
     }
 
     public List<Object[]> findBookingsWithDetailsByStatus(Booking.Status status) {
         String sql = "SELECT b.id, b.booking_date, b.start_time, b.end_time, b.status, b.created_at, " +
-                "u.username, u.email, s.name as stadium_name, s.address " +
+                "u.username, u.email, s.name as stadium_name, s.address, s.price_per_hour " +
                 "FROM Booking b " +
                 "JOIN User u ON b.user_id = u.id " +
                 "JOIN Stadium s ON b.stadium_id = s.id " +
@@ -124,7 +125,8 @@ public class BookingDao {
                     rs.getString("username"),
                     rs.getString("email"),
                     rs.getString("stadium_name"),
-                    rs.getString("address")
+                    rs.getString("address"),
+                    rs.getDouble("price_per_hour")
             };
         }, status.name());
     }
